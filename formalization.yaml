@@ -117,7 +117,7 @@ related_formalizations:
       (PALOMAR-2026-09-05-000007), by a different route. Not a dependency.
 
 verification:
-  commit: "dd9447beb20b889a158a74fdb9328f99a774a994"
+  commit: "dd7df6a49f741457a48209794fb28a411cc76d26"
   literature_review: "docs/literature.md"
   allowed_axioms: ["propext", "Classical.choice", "Quot.sound"]
 
