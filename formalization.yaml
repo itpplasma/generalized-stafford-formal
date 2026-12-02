@@ -109,12 +109,12 @@ related_formalizations:
       germ calculus, central pencils, Goldie theory, Ore localization of modules
       and uniform dimension.
   - name: "Stafford 3.8"
-    id: "https://doi.org/10.5281/zenodo.22667041"
+    id: "https://doi.org/10.5281/zenodo.24140371"
     url: "https://github.com/itpplasma/stafford38-formal"
     relationship: "independent"
     note: >-
-      Stafford's Conjecture 3.8 for Weyl algebras in characteristic zero, by a
-      different route. Not a dependency.
+      Stafford's Conjecture 3.8 for Weyl algebras in characteristic zero
+      (PALOMAR-2026-09-05-000007), by a different route. Not a dependency.
 
 verification:
   commit: "dd9447beb20b889a158a74fdb9328f99a774a994"
@@ -128,8 +128,10 @@ status:
     quotients of enveloping algebras (5) and differential operators on smooth
     affine domains (6) are stated in the Mathlib-only challenge (41 compared
     theorems, the numbered results of the paper) and proved in the solution by
-    transport from the library.
-  sorry_count: 82
+    transport from the library. The sorry count excludes the 41 deliberate
+    placeholders of the compared theorems in each of Challenge.lean and
+    GeneralizedStaffordChallenge.lean.
+  sorry_count: 0
   sorry_in_definitions: 0
   axioms:
     - "propext"

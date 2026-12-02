@@ -7,7 +7,7 @@ public import GeneralizedStaffordSolution
 /-!
 # Solution oracle
 
-Independent check of the forty-six solved Palomar theorems: the solution module is
+Independent check of the forty-one solved Palomar theorems: the solution module is
 imported alone, and each solved theorem is reported with `#print axioms`.
 The permitted axioms are exactly `propext`, `Quot.sound` and `Classical.choice`.
 -/
