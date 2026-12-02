@@ -7,7 +7,7 @@ public import Mathlib.Algebra.Algebra.Opposite
 @[expose] public section
 
 /-!
-# Germs and source selection
+# Germs, pencil stability and one-step dimension drop
 
 The Gabriel quotient `F_e` and its germs are represented concretely by the
 germ calculus of `AlgebraicAnalysis.Module.Germ`: a germ of level `e` of a
@@ -20,19 +20,14 @@ dense submodule; `Hom.Epic w` is "`w` is epic modulo `Kdim < e`".
   (`section_central_scalar`).
 * **Unit germs.** `q_J r` is epic iff `Kdim R/(J + rR) < e`
   (`smul_mkQ_epic_iff`).
-* **Epic criterion, pencils and pencil stability.** An epic
-  germ `v` stays epic along `v + u λ` for all but finitely many `λ`
-  (`germ_pencil_finite`).
-* **Escape and maximal rank.** These are
-  `AlgebraicAnalysis.Goldie.IsGoldieTorsion.exists_smul_mul_not_mem` and
-  `IsGoldieTorsion.exists_injective_right_mul`; together with the pencil lemma
-  they give finite affine source selection in Goldie-torsion bimodules
-  (`exists_affine_source_of_goldie`).
-* **Source selection.** A *test* (`GermTest`) is
-  `(e, V, q, z, c)` with `q` an epic germ and `c` regular; `f` satisfies it if
-  `z + q f c` is epic. Every finite family of tests is satisfied by some
-  `f = x + H t` (`GermTest.exists_affine_satisfied`), and a satisfied test stays
-  satisfied along `f + λ g` for almost all `λ` (`GermTest.pencil_finite`).
+* **Pencil stability.** An epic germ `v` stays epic along `v + u λ` for all
+  but finitely many central `λ` (`germ_pencil_finite`), so `Kdim R/(J + fR) < e`
+  persists along `f + λ g` for almost all `λ` (`quotient_pencil_finite`).
+* **One-step drop.** Escape and maximal rank from `AlgebraicAnalysis`
+  combine with central pencils (`exists_affine_direction_of_goldie`,
+  `exists_affine_source_of_goldie`) to give, for any regular-containing right
+  ideal `J` with `Kdim R/J ≤ e`, any `x` and any `t ≠ 0`, some `H` with
+  `Kdim R/(J + (x + H t)R) < e` (`exists_affine_drop`).
 -/
 
 namespace GeneralizedStafford
@@ -55,7 +50,7 @@ def oppositeCentralField (k : Type*) [Field k] [Algebra k R] : k →+* Subring.c
     Subring.mem_center_iff.mpr fun r => (Algebra.commutes c r).symm)
 
 /-- Right multiplication of a section by a central scalar `λ` is the left
-action of the Schur endomorphism `φ_λ` , also for germs defined only on a dense submodule. -/
+action of the Schur endomorphism `φ_λ`, also for germs defined only on a dense submodule. -/
 theorem section_central_scalar (a : Subring.center Rᵐᵒᵖ) (w : Section R e C) :
     a.val • w = End.centralMap (R := Rᵐᵒᵖ) (e := e) (C := C) a • w := by
   have he : Hom.reducedMap (e := e) (End.centralScalar (C := C) a) =
@@ -126,12 +121,9 @@ section Stability
 variable {R : Type u} [Ring R] {M : Type v} [AddCommGroup M] [Module Rᵐᵒᵖ M]
   [IsNoetherian Rᵐᵒᵖ M] {k : Type*} [Field k] [Algebra k R] {e : ℕ}
 
-/-- **Pencil stability.** If `v` is an epic germ of a module `M` with
-`Kdim M ≤ e` and `u` is any germ, then `v + u λ` is epic for all but finitely
-many `λ ∈ k`. Proof: by the epic criterion it suffices to test the
-finitely many critical top factors `C` of a critical filtration; on each,
-`h ↦ h(v + u λ) = P_v h + φ_λ P_u h` is a central pencil with `P_v` injective,
-so it is injective for almost all `λ`. -/
+/-- **Pencil stability for sections.** If `v` is an epic germ of a module `M`
+with `Kdim M ≤ e` and `u` is any germ, then `v + u λ` is epic for all but
+finitely many central `λ ∈ k`. -/
 theorem germ_pencil_finite (hM : Module.DevLE Rᵐᵒᵖ e M)
     (F : Module.CriticalFiltration Rᵐᵒᵖ e M) (v u : Section R e M) (hv : Hom.Epic v) :
     {c : k | ¬ Hom.Epic (v + op (algebraMap k R c) • u)}.Finite := by
@@ -169,9 +161,30 @@ theorem germ_pencil_finite (hM : Module.DevLE Rᵐᵒᵖ e M)
   by_contra hi
   exact hn (Set.mem_iUnion.mpr ⟨i, hi⟩)
 
+/-- **Pencil stability for right ideals.** If `Kdim(R/J) ≤ e` and
+`Kdim R/(J + fR) < e`, then `Kdim R/(J + (f + λ g)R) < e` for all but
+finitely many central `λ ∈ k`. -/
+theorem quotient_pencil_finite [IsNoetherian Rᵐᵒᵖ R]
+    {J : Submodule Rᵐᵒᵖ R} (hJ : Module.DevLE Rᵐᵒᵖ e (R ⧸ J)) {f : R}
+    (hf : Module.Small Rᵐᵒᵖ e (R ⧸ (J ⊔ principalRightIdeal f))) (g : R) :
+    {c : k | ¬ Module.Small Rᵐᵒᵖ e
+      (R ⧸ (J ⊔ principalRightIdeal (f + algebraMap k R c * g)))}.Finite := by
+  classical
+  let F := Classical.choice hJ.nonempty_criticalFiltration
+  have hv : Hom.Epic (op f • Hom.ofLinearMap (e := e) J.mkQ) :=
+    (smul_mkQ_epic_iff J f).mpr hf
+  have hfin := germ_pencil_finite (k := k) hJ F
+    (op f • Hom.ofLinearMap (e := e) J.mkQ) (op g • Hom.ofLinearMap (e := e) J.mkQ) hv
+  refine hfin.subset fun c hc => ?_
+  have heq : op (f + algebraMap k R c * g) • Hom.ofLinearMap (e := e) J.mkQ =
+      op f • Hom.ofLinearMap (e := e) J.mkQ +
+        op (algebraMap k R c) • (op g • Hom.ofLinearMap (e := e) J.mkQ) := by
+    rw [Algebra.commutes c g, op_add, add_smul, Section.right_action_assoc]
+  exact fun hep => hc ((smul_mkQ_epic_iff J _).mp (heq.symm ▸ hep))
+
 end Stability
 
-/-! ## Affine selection in Goldie-torsion bimodules -/
+/-! ## Affine selection and one-step dimension drop -/
 
 section FiniteSelection
 
@@ -185,38 +198,35 @@ variable [∀ i, AddCommGroup (Wᵢ i)] [∀ i, Module (Eᵢ i) (Wᵢ i)]
 variable [∀ i, Module Rᵐᵒᵖ (Wᵢ i)] [∀ i, SMulCommClass Rᵐᵒᵖ (Eᵢ i) (Wᵢ i)]
 
 /-- Finite affine selection in Goldie-torsion bimodules, direction form
-(Steps 1 and 2 below). Let `Pᵢ` be injective maps from finite-dimensional
-spaces into Goldie-torsion bimodules `Wᵢ`, `Zᵢ` arbitrary, `a ≠ 0` and `bᵢ`
-regular. There is a direction `H` such that `d ↦ Zᵢ d + Pᵢ(d) (B + σ(c) H a) bᵢ`
-is injective for all `i` and all but finitely many central scalars `c`.
-Step 1 combines maximal rank for each `i` by ordinary pencils
-(AlgebraicAnalysis `exists_simultaneously_injective`); Step 2 is a reversed
-pencil (AlgebraicAnalysis `reversed_centralPencil_injective_finite`). -/
+(Steps 1 and 2 of one-step drop). Let `Pᵢ` be injective maps from
+finite-dimensional spaces into Goldie-torsion bimodules `Wᵢ`, `x ∈ R` and
+`t ≠ 0`. There is `H₀` such that `d ↦ Pᵢ(d) (x + σ(c) H₀ t)` is injective for
+all `i ∈ s` and all but finitely many central scalars `c`. -/
 theorem exists_affine_direction_of_goldie
     (hW : ∀ i, IsGoldieTorsion R (Wᵢ i))
     (σ : k →+* R) (κ : ∀ i, k →+* Eᵢ i)
     (hκ : ∀ i c a, κ i c * a = a * κ i c)
     (hscalar : ∀ i c (w : Wᵢ i), op (σ c) • w = κ i c • w)
-    (P Z : ∀ i, Dᵢ i →ₗ[Eᵢ i] Wᵢ i) (hP : ∀ i, Function.Injective (P i))
-    (s : Finset ι) (b : ι → R) (hb : ∀ i ∈ s, b i ∈ R⁰)
-    {a : R} (ha : a ≠ 0) (B : R) :
+    (P : ∀ i, Dᵢ i →ₗ[Eᵢ i] Wᵢ i) (hP : ∀ i, Function.Injective (P i))
+    (s : Finset ι) (x : R) {t : R} (ht : t ≠ 0) :
     ∃ H : R, {c : k | ∃ i ∈ s, ¬ Function.Injective
-      (fun d => Z i d + op ((B + σ c * H * a) * b i) • P i d)}.Finite := by
+      (fun d => op (x + σ c * H * t) • P i d)}.Finite := by
   classical
   let F (i : ι) (r : R) : Dᵢ i →ₗ[Eᵢ i] Wᵢ i :=
-    (rightMulLinear (E := Eᵢ i) (r * (a * b i))).comp (P i)
-  have hF (i : ι) (r t : R) (c : k) (d : Dᵢ i) :
-      F i (r + σ c * t) d = F i r d + κ i c • F i t d := by
-    change op ((r + σ c * t) * (a * b i)) • P i d =
-      op (r * (a * b i)) • P i d + κ i c • (op (t * (a * b i)) • P i d)
+    (rightMulLinear (E := Eᵢ i) (r * t)).comp (P i)
+  have hF (i : ι) (r r' : R) (c : k) (d : Dᵢ i) :
+      F i (r + σ c * r') d = F i r d + κ i c • F i r' d := by
+    change op ((r + σ c * r') * t) • P i d =
+      op (r * t) • P i d + κ i c • (op (r' * t) • P i d)
     rw [add_mul, op_add, add_smul, mul_assoc]
     congr 1
     rw [op_mul, mul_smul, hscalar, smul_comm]
-  obtain ⟨H, hH⟩ := exists_simultaneously_injective σ κ hκ F hF s (fun i hi =>
-    (hW i).exists_injective_right_mul σ (κ i) (hκ i) (hscalar i)
-      (P i) (hP i) (fun h0 => ha ((hb i hi).2 a h0)))
+  -- Step 1: one `H₀` making `d ↦ Pᵢ(d) H₀ t` injective for every `i ∈ s`.
+  obtain ⟨H, hH⟩ := exists_simultaneously_injective σ κ hκ F hF s (fun i _ =>
+    (hW i).exists_injective_right_mul σ (κ i) (hκ i) (hscalar i) (P i) (hP i) ht)
+  -- Step 2: reversed pencil for `x + λ H₀ t`.
   let A (i : ι) : Dᵢ i →ₗ[Eᵢ i] Wᵢ i :=
-    Z i + (rightMulLinear (E := Eᵢ i) (B * b i)).comp (P i)
+    (rightMulLinear (E := Eᵢ i) x).comp (P i)
   have hfinite : (⋃ i ∈ s,
       {c | ¬ Function.Injective (centralPencil (κ i) (hκ i) (A i) (F i H) c)}).Finite :=
     s.finite_toSet.biUnion fun i hi =>
@@ -224,33 +234,29 @@ theorem exists_affine_direction_of_goldie
   refine ⟨H, hfinite.subset ?_⟩
   rintro c ⟨i, hi, hbad⟩
   refine Set.mem_iUnion.mpr ⟨i, Set.mem_iUnion.mpr ⟨hi, ?_⟩⟩
-  have heq : (fun d => Z i d + op ((B + σ c * H * a) * b i) • P i d) =
+  have heq : (fun d => op (x + σ c * H * t) • P i d) =
       centralPencil (κ i) (hκ i) (A i) (F i H) c := by
     funext d
-    change Z i d + op ((B + σ c * H * a) * b i) • P i d =
-      (Z i d + op (B * b i) • P i d) + κ i c • (op (H * (a * b i)) • P i d)
-    have hscaled : op (σ c * (H * (a * b i))) • P i d =
-        κ i c • (op (H * (a * b i)) • P i d) := by
+    change op (x + σ c * H * t) • P i d =
+      op x • P i d + κ i c • (op (H * t) • P i d)
+    have hscaled : op (σ c * (H * t)) • P i d =
+        κ i c • (op (H * t) • P i d) := by
       rw [op_mul, mul_smul, hscalar, smul_comm]
-    rw [add_mul, op_add, add_smul, mul_assoc, mul_assoc, hscaled]
-    abel
+    rw [op_add, add_smul, mul_assoc, hscaled]
   change ¬ Function.Injective (centralPencil (κ i) (hκ i) (A i) (F i H) c)
   rwa [← heq]
 
 /-- Finite affine selection in Goldie-torsion bimodules: some `H` makes every
-`d ↦ Zᵢ d + Pᵢ(d) (B + H a) bᵢ` injective (take `H := σ(c) H₀` for a good
-central `c`). -/
+`d ↦ Pᵢ(d) (x + H t)` injective. -/
 theorem exists_affine_source_of_goldie
     (hW : ∀ i, IsGoldieTorsion R (Wᵢ i))
     (σ : k →+* R) (κ : ∀ i, k →+* Eᵢ i)
     (hκ : ∀ i c a, κ i c * a = a * κ i c)
     (hscalar : ∀ i c (w : Wᵢ i), op (σ c) • w = κ i c • w)
-    (P Z : ∀ i, Dᵢ i →ₗ[Eᵢ i] Wᵢ i) (hP : ∀ i, Function.Injective (P i))
-    (s : Finset ι) (b : ι → R) (hb : ∀ i ∈ s, b i ∈ R⁰)
-    {a : R} (ha : a ≠ 0) (B : R) :
-    ∃ H : R, ∀ i ∈ s, Function.Injective
-      (fun d => Z i d + op ((B + H * a) * b i) • P i d) := by
-  obtain ⟨H, hH⟩ := exists_affine_direction_of_goldie hW σ κ hκ hscalar P Z hP s b hb ha B
+    (P : ∀ i, Dᵢ i →ₗ[Eᵢ i] Wᵢ i) (hP : ∀ i, Function.Injective (P i))
+    (s : Finset ι) (x : R) {t : R} (ht : t ≠ 0) :
+    ∃ H : R, ∀ i ∈ s, Function.Injective (fun d => op (x + H * t) • P i d) := by
+  obtain ⟨H, hH⟩ := exists_affine_direction_of_goldie hW σ κ hκ hscalar P hP s x ht
   obtain ⟨c, hc⟩ := hH.exists_notMem
   refine ⟨σ c * H, ?_⟩
   intro i hi
@@ -259,197 +265,50 @@ theorem exists_affine_source_of_goldie
 
 end FiniteSelection
 
-/-! ## Tests -/
-
-/-- A **test** `(e, V, q, z, c)`: a Noetherian
-Goldie-torsion module `V` (the target) with `Kdim V ≤ e`, an epic germ `q`, an
-arbitrary germ `z` (the offset) and a regular tail `c`. -/
-structure GermTest (R : Type u) [Ring R] where
-  /-- The level `e`. -/
-  level : ℕ
-  /-- The target module `V`. -/
-  Target : Type u
-  [addCommGroup : AddCommGroup Target]
-  [module : Module Rᵐᵒᵖ Target]
-  [noetherian : IsNoetherian Rᵐᵒᵖ Target]
-  /-- `Kdim V ≤ e`. -/
-  bounded : Module.DevLE Rᵐᵒᵖ level Target
-  /-- `V` is Goldie-torsion. -/
-  torsion : IsGoldieTorsion R Target
-  /-- The epic germ `q`. -/
-  q : Hom Rᵐᵒᵖ level R Target
-  /-- The offset germ `z`. -/
-  offset : Hom Rᵐᵒᵖ level R Target
-  /-- `q` is epic. -/
-  epic : Hom.Epic q
-  /-- The tail `c`. -/
-  tail : R
-  /-- The tail `c` is regular. -/
-  tail_reg : tail ∈ R⁰
-
-attribute [instance] GermTest.addCommGroup GermTest.module GermTest.noetherian
-
-section Tests
-
-variable {R : Type u} [Ring R]
-
-/-- An element `f` **satisfies** the test `(e, V, q, z, c)` if `z + q f c` is
-epic. -/
-def GermTest.Satisfied (τ : GermTest R) (f : R) : Prop :=
-  Hom.Epic (τ.offset + op (f * τ.tail) • τ.q)
-
-end Tests
-
-/-! ## Source selection for germ tests -/
-
-section Selection
+section OneStepDrop
 
 variable {R : Type u} [Ring R] [IsSimpleRing R] [IsNoetherian Rᵐᵒᵖ R]
-variable {k : Type*} [Field k] [Infinite k] [Algebra k R]
 
-include k in
-/-- Source selection for finitely many critical germ tests: given epic germs
-`qᵢ`, offsets `zᵢ`, regular tails `bᵢ`, `a ≠ 0` and `B`, some `H` makes every
-`h ↦ h (zᵢ + qᵢ (B + H a) bᵢ)` injective on the Schur space of the
-Goldie-torsion critical module `Cᵢ`. -/
-theorem exists_affine_germ_tests
-    {ι : Type*} [Fintype ι] (e : ι → ℕ) (M C : ι → Type u)
-    [∀ i, AddCommGroup (M i)] [∀ i, Module Rᵐᵒᵖ (M i)]
-    [∀ i, IsNoetherian Rᵐᵒᵖ (M i)]
-    [∀ i, AddCommGroup (C i)] [∀ i, Module Rᵐᵒᵖ (C i)]
-    [∀ i, IsNoetherian Rᵐᵒᵖ (C i)]
-    (hM : ∀ i, Module.DevLE Rᵐᵒᵖ (e i) (M i))
-    (hC : ∀ i, Module.Critical Rᵐᵒᵖ (e i) (C i))
-    (ht : ∀ i, IsGoldieTorsion R (C i))
-    (q z : ∀ i, Hom Rᵐᵒᵖ (e i) R (M i)) (hq : ∀ i, Hom.Epic (q i))
-    (b : ι → R) (hb : ∀ i, b i ∈ R⁰) {a : R} (ha : a ≠ 0) (B : R) :
-    ∃ H : R, ∀ i, Function.Injective
-      (fun h : Hom Rᵐᵒᵖ (e i) (M i) (C i) =>
-        Hom.comp h (z i + op ((B + H * a) * b i) • q i)) := by
+/-- **One-step dimension drop.** Assume (S), (N), (Z). If `J` is a right ideal
+containing a regular element with `Kdim(R/J) ≤ e`, then for every `x ∈ R` and
+every nonzero `t ∈ R` there is `H ∈ R` with `Kdim R/(J + (x + H t)R) < e`. -/
+theorem exists_affine_drop (k : Type*) [Field k] [Infinite k] [Algebra k R]
+    {J : Submodule Rᵐᵒᵖ R} {e : ℕ} (hreg : ∃ s ∈ J, s ∈ R⁰)
+    (hJ : Module.DevLE Rᵐᵒᵖ e (R ⧸ J)) (x : R) {t : R} (ht : t ≠ 0) :
+    ∃ H : R, Module.Small Rᵐᵒᵖ e (R ⧸ (J ⊔ principalRightIdeal (x + H * t))) := by
   classical
-  let : ∀ i, DivisionRing (End Rᵐᵒᵖ (e i) (C i)) := fun i => End.divisionRing (hC i)
-  let : ∀ i, Module.Finite (End Rᵐᵒᵖ (e i) (C i))
-      (Hom Rᵐᵒᵖ (e i) (M i) (C i)) := fun i => Hom.finite_of_devLE (hM i) (hC i)
-  let κ (i : ι) : k →+* End Rᵐᵒᵖ (e i) (C i) :=
+  obtain ⟨s, hsJ, hs⟩ := hreg
+  have hT : IsGoldieTorsion R (R ⧸ J) := isGoldieTorsion_quotient hsJ hs
+  let F : Module.CriticalFiltration Rᵐᵒᵖ e (R ⧸ J) :=
+    Classical.choice hJ.nonempty_criticalFiltration
+  let C (i : F.TopIndex) := F.TopFactor i
+  have hC (i : F.TopIndex) : Module.Critical Rᵐᵒᵖ e (C i) := F.topFactor_critical i
+  have htC (i : F.TopIndex) : IsGoldieTorsion R (C i) := by
+    let U := F.toRelSeries i.val.succ
+    let V := (F.toRelSeries i.val.castSucc).comap U.subtype
+    exact IsGoldieTorsion.of_surjective V.mkQ V.mkQ_surjective
+      (IsGoldieTorsion.of_injective U.subtype Subtype.val_injective hT)
+  let : ∀ i : F.TopIndex, DivisionRing (End Rᵐᵒᵖ e (C i)) := fun i => End.divisionRing (hC i)
+  let : ∀ i : F.TopIndex, Module.Finite (End Rᵐᵒᵖ e (C i))
+      (Hom Rᵐᵒᵖ e (R ⧸ J) (C i)) := fun i => Hom.finite_of_devLE hJ (hC i)
+  let κ (i : F.TopIndex) : k →+* End Rᵐᵒᵖ e (C i) :=
     End.centralMap.comp (oppositeCentralField (R := R) k)
-  let P (i : ι) := Hom.precompLinear (C := C i) (q i)
-  let Z (i : ι) := Hom.precompLinear (C := C i) (z i)
+  let q : Section R e (R ⧸ J) := Hom.ofLinearMap J.mkQ
+  have hq : Hom.Epic q := Hom.epic_ofLinearMap_of_surjective _ (Submodule.mkQ_surjective _)
+  let P (i : F.TopIndex) := Hom.precompLinear (C := C i) q
   obtain ⟨H, hH⟩ := exists_affine_source_of_goldie
-    (fun i => isGoldieTorsion_section (hC i) (ht i))
+    (fun i => isGoldieTorsion_section (hC i) (htC i))
     (algebraMap k R) κ
-    (fun i c x => (End.centralMap_commute (oppositeCentralField (R := R) k c) x).eq)
+    (fun i c y => (End.centralMap_commute (oppositeCentralField (R := R) k c) y).eq)
     (fun i c w => section_central_scalar (oppositeCentralField (R := R) k c) w)
-    P Z (fun i => (hq i).right_cancel)
-    Finset.univ b (fun i _ => hb i) ha B
-  refine ⟨H, fun i => ?_⟩
+    P (fun _ => hq.right_cancel) Finset.univ x ht
+  refine ⟨H, (smul_mkQ_epic_iff J (x + H * t)).mp ?_⟩
+  refine (Hom.epic_iff_injective_comp_topFactors hJ F _).mpr fun i => ?_
   have hi := hH i (Finset.mem_univ i)
   convert hi using 1
   funext h
-  exact Hom.comp_add h (z i) (op ((B + H * a) * b i) • q i) |>.trans
-    (congrArg (Hom.comp h (z i) + ·)
-      (Hom.comp_assoc h (q i) (Hom.ofLinearMap (Section.leftMul _))).symm)
+  exact (Hom.comp_assoc h q (Hom.ofLinearMap (Section.leftMul (x + H * t)))).symm
 
-include k in
-/-- **Source selection, epic form.** For finitely many
-Goldie-torsion modules `Mᵢ` with `Kdim Mᵢ ≤ eᵢ`, epic germs `qᵢ`, offsets `zᵢ`
-and regular tails `bᵢ`, and for `a ≠ 0` and `B`, some `H` makes every germ
-`zᵢ + qᵢ (B + H a) bᵢ` epic. By the epic criterion it suffices to
-satisfy the critical tests of the finitely many top factors. -/
-theorem exists_affine_epic_tests
-    {ι : Type*} [Fintype ι] (e : ι → ℕ) (M : ι → Type u)
-    [∀ i, AddCommGroup (M i)] [∀ i, Module Rᵐᵒᵖ (M i)]
-    [∀ i, IsNoetherian Rᵐᵒᵖ (M i)]
-    (hM : ∀ i, Module.DevLE Rᵐᵒᵖ (e i) (M i))
-    (ht : ∀ i, IsGoldieTorsion R (M i))
-    (q z : ∀ i, Hom Rᵐᵒᵖ (e i) R (M i)) (hq : ∀ i, Hom.Epic (q i))
-    (b : ι → R) (hb : ∀ i, b i ∈ R⁰) {a : R} (ha : a ≠ 0) (B : R) :
-    ∃ H : R, ∀ i, Hom.Epic (z i + op ((B + H * a) * b i) • q i) := by
-  classical
-  let F (i : ι) : Module.CriticalFiltration Rᵐᵒᵖ (e i) (M i) :=
-    Classical.choice (hM i).nonempty_criticalFiltration
-  let J := (i : ι) × (F i).TopIndex
-  let C (j : J) := (F j.1).TopFactor j.2
-  have hC (j : J) : Module.Critical Rᵐᵒᵖ (e j.1) (C j) :=
-    (F j.1).topFactor_critical j.2
-  have htC (j : J) : IsGoldieTorsion R (C j) := by
-    let U := (F j.1).toRelSeries j.2.val.succ
-    let V := ((F j.1).toRelSeries j.2.val.castSucc).comap U.subtype
-    exact IsGoldieTorsion.of_surjective V.mkQ V.mkQ_surjective
-      (IsGoldieTorsion.of_injective U.subtype Subtype.val_injective (ht j.1))
-  obtain ⟨H, hH⟩ := exists_affine_germ_tests (k := k)
-    (fun j : J => e j.1) (fun j => M j.1) C
-    (fun j => hM j.1) hC htC (fun j => q j.1) (fun j => z j.1)
-    (fun j => hq j.1) (fun j => b j.1) (fun j => hb j.1) ha B
-  exact ⟨H, fun i => (Hom.epic_iff_injective_comp_topFactors (hM i) (F i) _).mpr
-    (fun j => hH ⟨i, j⟩)⟩
-
-end Selection
-
-/-! ## Tests: stability, selection and the unit test -/
-
-section TestLemmas
-
-variable {R : Type u} [Ring R]
-
-/-- For a central `λ`: `z + q (f + λ g) c = (z + q f c) + (q g c) λ`. -/
-theorem test_pencil_identity {M : Type u} [AddCommGroup M] [Module Rᵐᵒᵖ M]
-    {e : ℕ} (q z : Section R e M) (f g b lam : R)
-    (hlam : ∀ x : R, lam * x = x * lam) :
-    z + op ((f + lam * g) * b) • q =
-      (z + op (f * b) • q) + op lam • (op (g * b) • q) := by
-  have he : (f + lam * g) * b = f * b + (g * b) * lam := by
-    rw [add_mul, mul_assoc, hlam]
-  rw [he, op_add, add_smul, ← add_assoc, Section.right_action_assoc]
-
-/-- **Stability for tests.** If `f` satisfies a test, then so does
-`f + λ g` for all but finitely many central `λ ∈ k`. -/
-theorem GermTest.pencil_finite {k : Type*} [Field k] [Algebra k R]
-    (τ : GermTest R) {f : R} (hf : τ.Satisfied f) (g : R) :
-    {c : k | ¬ τ.Satisfied (f + algebraMap k R c * g)}.Finite := by
-  classical
-  let F := Classical.choice τ.bounded.nonempty_criticalFiltration
-  have hfin := germ_pencil_finite (k := k) τ.bounded F
-    (τ.offset + op (f * τ.tail) • τ.q) (op (g * τ.tail) • τ.q) hf
-  simpa only [GermTest.Satisfied,
-    test_pencil_identity _ _ _ _ _ _ (fun x => (Algebra.commutes _ x))] using hfin
-
-/-- **Selection for tests.** Assume (S), (N), (Z). For every `x`,
-every `t ≠ 0` and every finite family of tests, some `f = x + H t` satisfies
-all of them. -/
-theorem GermTest.exists_affine_satisfied [IsSimpleRing R] [IsNoetherian Rᵐᵒᵖ R]
-    (k : Type*) [Field k] [Infinite k] [Algebra k R]
-    {ι : Type*} [Fintype ι] (tests : ι → GermTest R) (x : R) {t : R} (ht : t ≠ 0) :
-    ∃ H : R, ∀ i, (tests i).Satisfied (x + H * t) :=
-  exists_affine_epic_tests (k := k)
-    (fun i => (tests i).level) (fun i => (tests i).Target)
-    (fun i => (tests i).bounded) (fun i => (tests i).torsion)
-    (fun i => (tests i).q) (fun i => (tests i).offset) (fun i => (tests i).epic)
-    (fun i => (tests i).tail) (fun i => (tests i).tail_reg) ht x
-
-/-- The **unit test** `(e, R/J, q_J, 0, 1)` of a Goldie-torsion quotient `R/J`
-with `Kdim R/J ≤ e`. -/
-def unitTest [IsNoetherian Rᵐᵒᵖ R] (J : Submodule Rᵐᵒᵖ R) (e : ℕ)
-    (hJ : Module.DevLE Rᵐᵒᵖ e (R ⧸ J)) (hT : IsGoldieTorsion R (R ⧸ J)) :
-    GermTest R where
-  level := e
-  Target := R ⧸ J
-  bounded := hJ
-  torsion := hT
-  q := Hom.ofLinearMap J.mkQ
-  offset := 0
-  epic := Hom.epic_ofLinearMap_of_surjective _ (Submodule.mkQ_surjective _)
-  tail := 1
-  tail_reg := Submonoid.one_mem _
-
-/-- `f` satisfies the unit test of `R/J` iff `Kdim R/(J + fR) < e`. -/
-theorem unitTest_satisfied_iff [IsNoetherian Rᵐᵒᵖ R] (J : Submodule Rᵐᵒᵖ R) (e : ℕ)
-    (hJ : Module.DevLE Rᵐᵒᵖ e (R ⧸ J)) (hT : IsGoldieTorsion R (R ⧸ J)) (f : R) :
-    (unitTest J e hJ hT).Satisfied f ↔
-      Module.Small Rᵐᵒᵖ e (R ⧸ (J ⊔ principalRightIdeal f)) := by
-  change Hom.Epic (0 + op (f * 1) • Hom.ofLinearMap (e := e) J.mkQ) ↔ _
-  rw [zero_add, mul_one]
-  exact smul_mkQ_epic_iff J f
-
-end TestLemmas
+end OneStepDrop
 
 end GeneralizedStafford

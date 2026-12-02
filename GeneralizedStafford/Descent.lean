@@ -8,40 +8,45 @@ public import GeneralizedStafford.Germs
 # The two-call descent
 
 Fix a right ideal `I` containing a regular element `s`. With `N = Kdim(R/I)`,
-the assertion `P(h)` is `IdealBound I e` for `e = N - h + 1`: for
-all `x`, all `t ≠ 0` and every finite family of tests there is `f = x + H t`
-satisfying the tests with `Kdim R/(I + fR) < e`. (The strict stratum
-`Kdim < e` is `Module.Small Rᵐᵒᵖ e`, so `Kdim ≤ N - h` is `Small (N - h + 1)`.)
+the induction assertion `P(e)` (`IdealBound I e`) asks that for all `x ∈ R`,
+all `t ≠ 0`, and any regular-containing right ideal `J₀` with
+`Kdim(R/J₀) ≤ e₀`, there is `H` such that `f = x + H t` drops both quotients:
+`Kdim R/(I + fR) < e` and `Kdim R/(J₀ + fR) < e₀`.
 
-* **Base `P(0)`** (`idealBound_initial`): source selection (`GermTest.exists_affine_satisfied`).
-* **Step `P(h) → P(h+1)`** (`idealBound_step`): the eight steps proved in `idealBound_step`.
+* **Base `P(N+1)`** (`idealBound_initial`): one-step drop (`exists_affine_drop`)
+  for `J₀`, while `R/(I + fR)` is a quotient of `R/I`.
+* **Step `P(e+1) → P(e)`** (`idealBound_step`): the eight steps marked below.
   The first call gives `f = x + H t` and `J = I + fR`; a regular `b` with
   `f b ∈ I` exists by Goldie's theorem; the second call, for the same `I`, with
-  offset `0`, tail `t b` and the single unit test of `R/J`, gives `g b` with
-  `Q = I + g b R`; then `q_Q f` is epic, a good nonzero central `λ` keeps
-  `q_Q (f + λ g)` epic and all old tests satisfied, the inclusion (4.2) gives
-  `Q ⊆ I + (f + λ g)R`, so the dimension drops, and
+  offset `0`, tail `t b` and side ideal `(J, e)`, gives `g = H₂ t` with
+  `Q = I + g b R` and `Kdim R/(Q + fR) < e`; pencil stability for `Q` and `J₀`
+  supplies a nonzero central `λ`; the inclusion `g b λ = (f + λ g) b - f b`
+  puts `Q ⊆ I + (f + λ g)R`, so the dimension drops, and
   `f + λ g = x + (H + λ H₂) t`.
-* **Termination** (`idealBound_zero`): `N + 1` steps reach `P(N+1)`,
-  i.e. `Kdim R/(I + fR) < 0`.
+* **Termination** (`idealBound_zero`): `N + 1` steps reach `P(0)`, i.e.
+  `Kdim R/(I + fR) < 0`.
 -/
 
 namespace GeneralizedStafford
 
-open Module Module.Germ MulOpposite nonZeroDivisors
+open Module MulOpposite nonZeroDivisors
 open AlgebraicAnalysis AlgebraicAnalysis.Goldie AlgebraicAnalysis.DenominatorTorsion
 
 universe u
 
 variable {R : Type u} [Ring R]
 
-/-- The induction assertion `P(h)`, with `e = N - h + 1`: for all
-`x`, all `t ≠ 0` and every finite family of tests there is `H` such that
-`f = x + H t` satisfies the tests and `Kdim R/(I + fR) < e`. -/
+/-- The induction assertion `P(e)`: for all `x`, all `t ≠ 0`, and any
+regular-containing right ideal `J₀` with `Kdim(R/J₀) ≤ e₀`, there is `H` such
+that `f = x + H t` satisfies `Kdim R/(I + fR) < e` and
+`Kdim R/(J₀ + fR) < e₀`. -/
 def IdealBound (I : Submodule Rᵐᵒᵖ R) (e : ℕ) : Prop :=
-  ∀ (x t : R), t ≠ 0 → ∀ {ι : Type u} [Fintype ι] (tests : ι → GermTest R),
-    ∃ H : R, Module.Small Rᵐᵒᵖ e (R ⧸ (I ⊔ principalRightIdeal (x + H * t))) ∧
-      ∀ i, (tests i).Satisfied (x + H * t)
+  ∀ (x t : R), t ≠ 0 →
+    ∀ (J₀ : Submodule Rᵐᵒᵖ R) (e₀ : ℕ),
+      (∃ s₀ ∈ J₀, s₀ ∈ R⁰) → Module.DevLE Rᵐᵒᵖ e₀ (R ⧸ J₀) →
+      ∃ H : R,
+        Module.Small Rᵐᵒᵖ e (R ⧸ (I ⊔ principalRightIdeal (x + H * t))) ∧
+        Module.Small Rᵐᵒᵖ e₀ (R ⧸ (J₀ ⊔ principalRightIdeal (x + H * t)))
 
 /-- **The pencil inclusion.** If `f b ∈ I` and `λ` is a central unit, then
 `g b ∈ I + (f + λ g)R`, since `g b λ = (f + λ g) b - f b`. -/
@@ -71,78 +76,60 @@ variable [IsSimpleRing R] [IsNoetherian Rᵐᵒᵖ R]
 variable {k : Type*} [Field k] [Infinite k] [Algebra k R]
 
 include k in
-/-- **Base `P(0)`.** If `Kdim R/I ≤ N`, then `IdealBound I (N + 1)`: source
-selection gives the tests, and `R/(I + fR)` is a quotient of
-`R/I`. -/
+/-- **Base `P(N+1)`.** If `Kdim R/I ≤ N`, then `IdealBound I (N + 1)`:
+one-step drop handles `J₀`, and `R/(I + fR)` is a quotient of `R/I`. -/
 theorem idealBound_initial {I : Submodule Rᵐᵒᵖ R} {N : ℕ}
     (hfin : Module.DevLE Rᵐᵒᵖ N (R ⧸ I)) : IdealBound I (N + 1) := by
-  intro x t ht ι _ tests
-  obtain ⟨H, hH⟩ := GermTest.exists_affine_satisfied k tests x ht
+  intro x t ht J₀ e₀ hreg₀ hJ₀
+  obtain ⟨H, hH⟩ := exists_affine_drop k hreg₀ hJ₀ x ht
   exact ⟨H, hfin.of_surjective (Submodule.factor le_sup_left)
     (Submodule.factor_surjective le_sup_left), hH⟩
 
 include k in
-/-- **The two-call step `P(h) → P(h+1)`** for a right ideal `I` containing a
+/-- **The two-call step `P(e+1) → P(e)`** for a right ideal `I` containing a
 regular element `s`: `IdealBound I (e + 1)` implies `IdealBound I e`.
 
-The proof follows Steps 1--8, marked by comments in the proof. It makes no
-case split on whether `Kdim R/J < e` (where `f` already proves `P(h+1)`) or
-`Kdim R/J = e`. The unit test
-`(e, V_J, q_J, 0, 1)` (`unitTest`) is formed at level `e` whenever
-`Kdim R/J ≤ e`, and steps 2--8 then go through uniformly; in the first case
-the top `F_e(R/J)` is zero and the unit test is vacuous.
-
-The two hypotheses enter as follows. **Infinite centre**
-enters in Steps 5--7 only: step 5 needs a nonzero central `λ` outside a finite
-exceptional set, which exists because `k` is infinite; steps 6 and 7 use that
-`λ` is a central unit (`mul_mem_sup_pencil`, `test_pencil_identity`). **Finite deviation** is not used here; it enters only in the termination
-`idealBound_zero`, where `Kdim R/I ≤ N` bounds the number of steps. -/
+The two hypotheses enter as follows. **Infinite centre** enters in Steps 5--7
+only: Step 5 needs a nonzero central `λ` outside two finite exceptional sets;
+Steps 6 and 7 use that `λ` is a central unit. **Finite deviation** enters only
+in the termination `idealBound_zero`, where `Kdim R/I ≤ N` bounds the number
+of steps. -/
 theorem idealBound_step {I : Submodule Rᵐᵒᵖ R} {s : R} (hsI : s ∈ I) (hs : s ∈ R⁰)
     (e : ℕ) (hbound : IdealBound I (e + 1)) : IdealBound I e := by
   classical
-  intro x t ht ι _ tests
-  -- Step 1 (first call): `f = x + H t` satisfies the tests, `Kdim R/J ≤ e`.
-  obtain ⟨H, hJ, htests⟩ := hbound x t ht tests
+  intro x t ht J₀ e₀ hreg₀ hJ₀
+  -- Step 1 (first call): `f = x + H t` drops `J₀` and gives `Kdim R/J ≤ e`.
+  obtain ⟨H, hJ, hdrop₀⟩ := hbound x t ht J₀ e₀ hreg₀ hJ₀
   set f := x + H * t with hf
   set J := I ⊔ principalRightIdeal f with hJdef
   -- Step 2 (torsion equation): a regular `b` with `f b ∈ I` (Goldie's theorem).
   obtain ⟨b, hb, hfb⟩ := exists_mul_mem_of_mem_nonZeroDivisors hsI hs f
   have htb : t * b ≠ 0 := fun h0 => ht (hb.2 t h0)
-  -- Step 3 (second call, same `I`): offset `0`, tail `t b`, the unit test of `R/J`.
-  obtain ⟨H₂, hQ, htest⟩ := hbound 0 (t * b) htb
-    (fun _ : PUnit.{u + 1} => unitTest J e hJ
-      (isGoldieTorsion_quotient (Submodule.mem_sup_left hsI) hs))
+  -- Step 3 (second call, same `I`): offset `0`, tail `t b`, side ideal `(J, e)`.
+  obtain ⟨H₂, hQ, htJ⟩ := hbound 0 (t * b) htb J e ⟨s, Submodule.mem_sup_left hsI, hs⟩ hJ
   set g := H₂ * t with hg
   have hgb : (0 : R) + H₂ * (t * b) = g * b := by rw [zero_add, hg, mul_assoc]
-  have htJ := (unitTest_satisfied_iff _ _ _ _ _).mp (htest PUnit.unit)
   rw [hgb] at hQ htJ
   set Q := I ⊔ principalRightIdeal (g * b) with hQdef
-  -- Step 4 (vanishing of the joint top): `J + g b R = Q + f R`, so `v = q_Q f` is epic.
+  -- Step 4 (joint quotient): `J + g b R = Q + f R`, so `Kdim R/(Q + fR) < e`.
   have hjoint : J ⊔ principalRightIdeal (g * b) = Q ⊔ principalRightIdeal f := by
     rw [hJdef, hQdef, sup_assoc, sup_assoc, sup_comm (principalRightIdeal f)]
   rw [hjoint] at htJ
-  have hv : Hom.Epic (op f • Hom.ofLinearMap (e := e) Q.mkQ) :=
-    (smul_mkQ_epic_iff Q f).mpr htJ
-  -- Step 5 (good central scalar): `λ ≠ 0` outside the finitely many exceptions.
-  let F := Classical.choice hQ.nonempty_criticalFiltration
-  have hbad := germ_pencil_finite (k := k) hQ F
-    (op f • Hom.ofLinearMap (e := e) Q.mkQ) (op g • Hom.ofLinearMap (e := e) Q.mkQ) hv
-  have hold : (⋃ i, {c : k | ¬ (tests i).Satisfied (f + algebraMap k R c * g)}).Finite :=
-    Set.finite_iUnion fun i => (tests i).pencil_finite (htests i) g
-  obtain ⟨c, hc⟩ := ((hbad.union hold).union (Set.finite_singleton (0 : k))).exists_notMem
+  -- Step 5 (good central scalar): `λ ≠ 0` outside the two finite bad sets.
+  have hbadQ := quotient_pencil_finite (k := k) hQ htJ g
+  have hbad₀ := quotient_pencil_finite (k := k) hJ₀ hdrop₀ g
+  obtain ⟨c, hc⟩ := ((hbadQ.union hbad₀).union (Set.finite_singleton (0 : k))).exists_notMem
   have hc0 : c ≠ 0 := fun h => hc (Set.mem_union_right _ h)
   set lam := algebraMap k R c with hlamdef
   have hlam : ∀ y : R, lam * y = y * lam := fun y => Algebra.commutes c y
   have hunit : IsUnit lam := (IsUnit.mk0 c hc0).map (algebraMap k R)
-  have hep : Hom.Epic (op f • Hom.ofLinearMap (e := e) Q.mkQ +
-      op lam • (op g • Hom.ofLinearMap (e := e) Q.mkQ)) := by
+  have hsmallQ : Module.Small Rᵐᵒᵖ e (R ⧸ (Q ⊔ principalRightIdeal (f + lam * g))) := by
     by_contra hn
     exact hc (Set.mem_union_left _ (Set.mem_union_left _ hn))
-  have hkeep : ∀ i, (tests i).Satisfied (f + lam * g) := by
-    intro i
+  have hkeep₀ : Module.Small Rᵐᵒᵖ e₀ (R ⧸ (J₀ ⊔ principalRightIdeal (f + lam * g))) := by
     by_contra hn
-    exact hc (Set.mem_union_left _ (Set.mem_union_right _ (Set.mem_iUnion.mpr ⟨i, hn⟩)))
-  -- Step 6 (pencil inclusion): `Q ⊆ J' = I + (f + λ g)R`.
+    exact hc (Set.mem_union_left _ (Set.mem_union_right _ hn))
+  -- Step 6 (pencil inclusion): `Q ⊆ I + (f + λ g)R`, so `Q + (f + λ g)R = I + (f + λ g)R`.
   have hideal : Q ⊔ principalRightIdeal (f + lam * g) =
       I ⊔ principalRightIdeal (f + lam * g) := by
     apply le_antisymm
@@ -150,22 +137,16 @@ theorem idealBound_step {I : Submodule Rᵐᵒᵖ R} {s : R} (hsI : s ∈ I) (hs
       rintro y ⟨r, rfl⟩
       exact Submodule.smul_mem _ (op r) (mul_mem_sup_pencil hfb hlam hunit)
     · exact sup_le (le_sup_left.trans le_sup_left) le_sup_right
-  -- Step 7 (drop): `q_Q (f + λ g) = v + u λ` is epic, so `Kdim R/J' < e`.
-  have hep' : Hom.Epic (op (f + lam * g) • Hom.ofLinearMap (e := e) Q.mkQ) := by
-    have hid := test_pencil_identity (Hom.ofLinearMap (e := e) Q.mkQ) 0 f g 1 lam hlam
-    simp only [mul_one, zero_add] at hid
-    rwa [hid]
-  have hsmall := (smul_mkQ_epic_iff Q (f + lam * g)).mp hep'
-  rw [hideal] at hsmall
+  -- Step 7 (drop): `Kdim R/(I + (f + λ g)R) = Kdim R/(Q + (f + λ g)R) < e`.
+  rw [hideal] at hsmallQ
   -- Step 8 (affine form): `f + λ g = x + (H + λ H₂) t`.
   have heq : f + lam * g = x + (H + lam * H₂) * t := affine_update x H H₂ t lam
-  rw [heq] at hsmall hkeep
-  exact ⟨H + lam * H₂, hsmall, hkeep⟩
+  rw [heq] at hsmallQ hkeep₀
+  exact ⟨H + lam * H₂, hsmallQ, hkeep₀⟩
 
 include k in
 /-- **Termination.** If `I` contains a regular element and
-`Kdim R/I ≤ N`, then `IdealBound I 0`: the `N + 1` steps from `P(0)` reach
-`P(N+1)`. -/
+`Kdim R/I ≤ N`, then `IdealBound I 0`: `N + 1` steps reach `P(0)`. -/
 theorem idealBound_zero {I : Submodule Rᵐᵒᵖ R} (hreg : ∃ s ∈ I, s ∈ R⁰)
     {N : ℕ} (hfin : Module.DevLE Rᵐᵒᵖ N (R ⧸ I)) : IdealBound I 0 := by
   obtain ⟨s, hsI, hs⟩ := hreg

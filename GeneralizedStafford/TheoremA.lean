@@ -11,8 +11,8 @@ Assume (S) `R` simple, (N) right Noetherian, and (Z) `k` an infinite central
 field. Zero divisors are allowed: the anchor `d` and the regular element of `I`
 are regular, while the tails `t` and `a` need only be nonzero.
 
-* **Theorem A'** (`fixed_ideal`) is `P(N+1)` of the two-call descent with the
-  empty family of tests: `Kdim R/(I + fR) < 0`, i.e. `I + fR = R`.
+* **Theorem A'** (`fixed_ideal`) is `P(0)` of the two-call descent with the
+  trivial side ideal `J₀ = R`: `Kdim R/(I + fR) < 0`, i.e. `I + fR = R`.
 * **Theorem A** (`fixed_anchor`) is Theorem A' for `I = dR`, `x = B d` and
   `t = a d` (nonzero because `d` is regular): `dR + (B d + H a d)R = R` reads
   `1 = d U + (B + H a) d V`.
@@ -34,8 +34,10 @@ and every `t ≠ 0` there is `H ∈ R` with `I + (x + H t)R = R`. -/
 theorem fixed_ideal {I : Submodule Rᵐᵒᵖ R} (hreg : ∃ s ∈ I, s ∈ R⁰)
     {N : ℕ} (hfin : Module.DevLE Rᵐᵒᵖ N (R ⧸ I)) (x : R) {t : R} (ht : t ≠ 0) :
     ∃ H : R, I ⊔ principalRightIdeal (x + H * t) = ⊤ := by
+  have htop : Module.DevLE Rᵐᵒᵖ N (R ⧸ (⊤ : Submodule Rᵐᵒᵖ R)) :=
+    hfin.of_surjective (Submodule.factor le_top) (Submodule.factor_surjective le_top)
   obtain ⟨H, hsmall, -⟩ := idealBound_zero (k := k) hreg hfin x t ht
-    (fun i : PEmpty.{u + 1} => nomatch i)
+    ⊤ N ⟨1, trivial, Submonoid.one_mem _⟩ htop
   exact ⟨H, eq_top_of_small_zero hsmall⟩
 
 include k in
