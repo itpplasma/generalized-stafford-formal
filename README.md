@@ -5,7 +5,9 @@ Noetherian rings with infinite centre, and of its module corollaries. The
 case `a = 1`, `B = 0` of Theorem A is the identity `R = dR + HdR`, which
 Stafford conjectured for the Weyl algebras (Conjecture 3.8 of Stafford 1978).
 
-Status: all 41 compared theorems of the challenge (Theorem A′, A, Corollaries B, C.1, C.2; eleven Weyl-algebra applications; six filtered-ring and five enveloping-algebra applications on both sides; six applications to differential operators on smooth affine varieties, including two-generation of one-sided ideals and the Global Stafford identity) are proved. The challenge states exactly the numbered results of the paper.
+All 41 statements of the challenge are proved. No written paper accompanies
+this repository: the challenge statements below are the results, and the Lean
+proofs are their proofs.
 
 ## The theorem
 
@@ -92,48 +94,50 @@ results beyond `omega`, and applications other than these four classes.
 
 ## Proof structure
 
-Theorem A' is proved by a two-call descent on `Kdim(R/I)`: each step replaces
-the affine generator `x + H t` by one whose quotient `R/(I + fR)` has strictly
-smaller deviation, using Goldie's theorem and a good nonzero central scalar.
+Theorem A' is proved by induction on `Kdim(R/I)`: each step replaces the
+generator `x + H t` by one whose quotient `R/(I + fR)` has strictly smaller
+deviation dimension, using Goldie's theorem and a suitable central scalar.
 Theorem A follows from Theorem A' with `I = dR`, `x = B d` and `t = a d`. The
 corollaries are proved in their own files, and each corollary file opens with a
 short account of its proof.
 
+## Provenance
+
+- Developed for this project: Theorems A' and A, Corollaries B and C, and their applications to
+  filtered rings, enveloping algebras and `D_k(A)`, with their proofs.
+- Known results, proved here again as special cases:
+  `knownDimension_hAll_of_omega` (McConnell-Robson 6.3.9), the Weyl-algebra
+  two-generation and torsion-cyclicity statements (Stafford 1978), and
+  Stafford's Conjecture 3.8 (`weylConjecture38`), formalized earlier in
+  [stafford38-formal](https://github.com/itpplasma/stafford38-formal). The
+  identity `1 = d R + F d S` for `D_k(A)` (`diffOpGlobalStafford`) was
+  formalized earlier in
+  [global-stafford-formal](https://github.com/itpplasma/global-stafford-formal).
+- The repository started from
+  [symplectic-stafford-formal](https://github.com/itpplasma/symplectic-stafford-formal)
+  at 0e55a8059cc923ef39d6ddb66c5b6f6a2682b46b, an earlier Lean proof of
+  Theorems A' and A. The current library replaces that proof.
+
 ## Building and checking
 
 Requires [elan](https://github.com/leanprover/elan) and Python 3.11 or later.
-The pins are Lean `leanprover/lean4:v4.35.0-rc3` (`lean-toolchain`) and, in
-`lakefile.toml`, Mathlib and
-[AlgebraicAnalysis](https://github.com/itpplasma/algebraic-analysis).
+Dependencies: Mathlib and
+[AlgebraicAnalysis](https://github.com/itpplasma/algebraic-analysis), pinned in
+`lakefile.toml`.
 
 ```sh
 lake exe cache get
 lake build
 scripts/verify.sh                   # pins, build, endpoint axiom check
 scripts/bootstrap-palomar-tools.sh  # once: Comparator, lean4export, NanoDa, Landrun
-scripts/verify-palomar.sh           # Palomar comparison of challenge and solution
+scripts/verify-palomar.sh           # comparison of challenge and solution
 ```
 
-Do not run `lake update`; it moves the pins. See
-[docs/building.md](docs/building.md).
-
-## Documentation
-
-- [Literature](docs/literature.md): sources and the Lean modules that use them.
-- [Building](docs/building.md) and [verification](docs/verification.md).
-
-## Related projects
-
-- [algebraic-analysis](https://github.com/itpplasma/algebraic-analysis):
-  reusable Lean library and a dependency. It supplies deviation dimension,
-  the germ calculus, Goldie theory and uniform dimension.
-- [stafford38-formal](https://github.com/itpplasma/stafford38-formal):
-  Stafford's Conjecture 3.8 for Weyl algebras in characteristic zero. Related
-  work, not a dependency.
+Do not run `lake update`. Checks and tool revisions:
+[docs/verification.md](docs/verification.md). Sources:
+[docs/literature.md](docs/literature.md).
 
 ## Citing and license
 
-Citation metadata is in [CITATION.cff](CITATION.cff). Christopher Albert is
-the author and maintainer; AI systems assisted under his direction, as
-recorded in `formalization.yaml`. Licensed under Apache-2.0
-([LICENSE](LICENSE), [NOTICE](NOTICE)).
+Citation metadata is in [CITATION.cff](CITATION.cff). Licensed under
+Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)).
