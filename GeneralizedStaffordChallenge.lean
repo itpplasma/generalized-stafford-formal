@@ -46,7 +46,7 @@ differential operators. It imports only Mathlib and defines everything else inli
 
 Rings live in universe `u`, modules in `v`, for all universes. The compared theorems are the
 `theorem`s below; each `sorry` is a deliberate hole, proved in `GeneralizedStaffordSolution.lean`
-(identical copy `Solution.lean`); holes without a proof there are listed in `docs/open-holes.md`.
+(identical copy `Solution.lean`).
 Left-handed statements are given for the Weyl algebra (the right case transported by the
 transposition anti-automorphism) and, through `Rᵐᵒᵖ`, for filtered rings (last section).
 -/
@@ -140,7 +140,7 @@ theorem fixedAnchor : FixedAnchorStatement.{u} := by sorry
 /-- **Known input to Corollary B.** Let `R` be right Noetherian with `Kdim R ≤ ω` (H_omega). Then
 `δ(d) = Kdim(R/dR)` is a finite integer for every regular `d`, that is, (H_all) holds: `R` has Krull
 dimension (McConnell--Robson 2001, 6.2.3) and `Kdim(R/dR) < Kdim R ≤ ω` for regular `d` (ibid.,
-6.3.9). The paper cites this classical result; it is stated here because Corollary B uses it. -/
+6.3.9). This classical result is stated here because Corollary B uses it. -/
 def KnownDimensionStatement : Prop :=
   ∀ (R : Type u) [Ring R] [IsNoetherian Rᵐᵒᵖ R], HOmega R → HAll R
 

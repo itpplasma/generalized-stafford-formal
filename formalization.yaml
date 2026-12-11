@@ -17,15 +17,10 @@ project:
     algebras with commutative Noetherian associated graded ring, simple
     quotients of enveloping algebras, and differential operators on smooth
     affine domains in characteristic zero, several also in left-sided form.
-  # Authors and maintainers use the structured {name, orcid} form of
-  # itpplasma/global-stafford-formal, even if the current upstream schema
-  # prefers plain strings.
   authors:
-    - name: "Christopher Albert"
-      orcid: "0000-0003-4773-416X"
+    - "Christopher Albert"
   responsible_maintainers:
-    - name: "Christopher Albert"
-      orcid: "0000-0003-4773-416X"
+    - "Christopher Albert"
   license: "Apache-2.0"
 
 repository:
@@ -42,18 +37,6 @@ classification:
     - "16D25"
 
 sources:
-  - title: "Theorem A: affine generation over simple Noetherian rings with infinite centre"
-    authors:
-      - name: "Christopher Albert"
-        orcid: "0000-0003-4773-416X"
-    type: "original-proof"
-    relationship: "other"
-    location: >-
-      project proof record by the authors
-    note: >-
-      Project-written proof. The label original-proof classifies the source;
-      it is not a novelty or priority claim.
-    author_endorsement: "participated"
   - title: "Module structure of Weyl algebras"
     authors:
       - "J. T. Stafford"
@@ -61,11 +44,14 @@ sources:
     id: "https://doi.org/10.1112/jlms/s2-18.3.429"
     location: >-
       Journal of the London Mathematical Society (2) 18 (1978), 429-442,
-      Conjecture 3.8
-    relationship: "background"
+      Section 3, Conjecture 3.8
+    relationship: "independently-proves"
     note: >-
-      Conjecture 3.8 states the identity R = dR + HdR for Weyl algebras, the
-      case a = 1, B = 0 of Theorem A.
+      Section 3 proves two-generation of right ideals and cyclicity of finitely
+      generated torsion modules over the Weyl algebra A_n(k), k of
+      characteristic zero. The weyl* statements reprove them, under the same
+      hypotheses, as special cases of Corollary C. Conjecture 3.8 states R = dR + HdR, the case a = 1,
+      B = 0 of Theorem A (weylConjecture38).
   - title: "Module structure of Weyl algebras"
     authors:
       - "Gwyn Bellamy"
@@ -93,11 +79,13 @@ sources:
     type: "book"
     location: >-
       Graduate Studies in Mathematics 30, American Mathematical Society (2001),
-      Chapters 2 and 6
-    relationship: "background"
+      Chapters 2 and 6, 6.3.9
+    relationship: "adapts"
     note: >-
-      Standard reference for Ore localization, Goldie theory, uniform dimension
-      and Krull (deviation) dimension.
+      6.3.9 (Kdim(R/dR) < Kdim R for regular d) is formalized, for
+      Kdim R <= omega, in the weaker form Kdim(R/dR) finite as
+      knownDimension_hAll_of_omega, the dimension input of Corollary B. The book is also the reference for Ore localization, Goldie
+      theory, uniform dimension and deviation dimension.
 
 related_formalizations:
   - name: "AlgebraicAnalysis"
@@ -106,15 +94,32 @@ related_formalizations:
     relationship: "builds-on"
     note: >-
       Lean library pinned in lakefile.toml. Supplies deviation dimension, the
-      germ calculus, central pencils, Goldie theory, Ore localization of modules
+      Goldie theory, Ore localization of modules
       and uniform dimension.
+  - name: "Symplectic Stafford"
+    id: "https://github.com/itpplasma/symplectic-stafford-formal/tree/0e55a8059cc923ef39d6ddb66c5b6f6a2682b46b"
+    url: "https://github.com/itpplasma/symplectic-stafford-formal"
+    relationship: "supersedes"
+    note: >-
+      An earlier Lean proof of Theorems A' and A. This repository started from
+      it at commit 0e55a8059cc923ef39d6ddb66c5b6f6a2682b46b (see NOTICE). The current
+      library replaces its proof of Theorems A' and A with a new one.
   - name: "Stafford 3.8"
     id: "https://doi.org/10.5281/zenodo.24140371"
     url: "https://github.com/itpplasma/stafford38-formal"
     relationship: "independent"
     note: >-
-      Stafford's Conjecture 3.8 for Weyl algebras in characteristic zero
-      (PALOMAR-2026-09-05-000007), by a different route. Not a dependency.
+      Formalization of Stafford's Conjecture 3.8 for Weyl algebras in
+      characteristic zero (PALOMAR-2026-09-05-000007). weylConjecture38 reproves
+      it by a different route. Not a dependency.
+  - name: "Global Stafford"
+    id: "https://github.com/itpplasma/global-stafford-formal"
+    url: "https://github.com/itpplasma/global-stafford-formal"
+    relationship: "independent"
+    note: >-
+      Formalization of the identity 1 = d R + F d S for differential
+      operators on smooth affine varieties in characteristic zero.
+      diffOpGlobalStafford reproves it by a different route. Not a dependency.
 
 verification:
   commit: "dd7df6a49f741457a48209794fb28a411cc76d26"
@@ -123,14 +128,20 @@ verification:
 
 status:
   scope: >-
-    Theorem A', Theorem A and Corollaries B, C.1 and C.2 with the cited dimension input of B (13 statements)
-    and their applications to Weyl algebras (11), filtered rings (6), simple
-    quotients of enveloping algebras (5) and differential operators on smooth
-    affine domains (6) are stated in the Mathlib-only challenge (41 compared
-    theorems, the numbered results of the paper) and proved in the solution by
-    transport from the library. The sorry count excludes the 41 deliberate
-    placeholders of the compared theorems in each of Challenge.lean and
-    GeneralizedStaffordChallenge.lean.
+    41 compared statements in a Mathlib-only challenge, proved in the solution
+    by transport from the library. No written paper accompanies the
+    formalization; the challenge statements are the results. Developed for
+    this project:
+    Theorems A' and A, Corollaries B, C.1 and C.2, and their applications to
+    filtered rings, simple quotients of enveloping algebras and differential
+    operators D_k(A), with their proofs. Previously known results proved here
+    as special cases: knownDimension_hAll_of_omega (McConnell-Robson 6.3.9),
+    the Weyl-algebra two-generation and torsion-cyclicity statements
+    (Stafford 1978), weylConjecture38 (formalized earlier in stafford38-formal)
+    and diffOpGlobalStafford (formalized earlier in global-stafford-formal). Not
+    formalized: the ordinal refinement delta(d) < Kdim R and results beyond
+    omega. The sorry count excludes the 41 deliberate placeholders in each of
+    Challenge.lean and GeneralizedStaffordChallenge.lean.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -197,18 +208,21 @@ fidelity:
     Right modules are modules over the opposite ring. Kdim is defined inline as
     a deviation bound on submodule lattices. The condition aQ = IQ of C.2 is
     stated elementwise (every y in I has a regular s with y s in aR). The C.2
-    full-rank existence statement assumes only (S), (N). The dimension fact
-    used by Corollary B (Kdim R <= omega implies Kdim(R/dR) finite, cited in
-    the paper from McConnell-Robson 6.3.9) is proved in the library and stated
-    in the challenge as knownDimension_hAll_of_omega. The abstract theorems are stated
+    full-rank existence statement assumes only (S), (N). McConnell-Robson
+    6.3.9 is stated in the weaker form Kdim(R/dR) finite rather than
+    Kdim(R/dR) < Kdim R. The abstract theorems are stated
     for right ideals and right modules only; left-sided forms are stated for
     the applications (all filtered-ring and enveloping-algebra statements for R
     and its opposite ring; the Weyl-algebra and D_k(A) two-generation and
     cyclicity statements, and Theorem A for D_k(A)).
 
 review:
-  status: "agent-reviewed"
+  status: "unreviewed"
   reviewers: []
+  notes: >-
+    Only the mechanical checks in docs/verification.md: Lean kernel, NanoDa,
+    Comparator and the axiom check. No independent human or agent review of
+    statement fidelity.
 
 alignment:
   namespace: "GeneralizedStafford"

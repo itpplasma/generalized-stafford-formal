@@ -124,8 +124,8 @@ def FixedAnchorStatement : Prop :=
 
 /-- **Known input to Corollary B** (McConnell--Robson 2001, 6.3.9). Let `R` be
 right Noetherian with `Kdim R ≤ ω` (H_omega). Then `δ(d) = Kdim(R/dR)` is a
-finite integer for every regular `d`, that is, (H_all) holds. The paper cites
-this classical result; it is stated here because Corollary B uses it. -/
+finite integer for every regular `d`, that is, (H_all) holds. This classical
+result is stated here because Corollary B uses it. -/
 def KnownDimensionStatement : Prop :=
   ∀ (R : Type u) [Ring R] [IsNoetherian Rᵐᵒᵖ R], HOmega R → HAll R
 

@@ -1,9 +1,8 @@
 # Agent rules: generalized-stafford-formal
 
 This repository owns the Lean 4 formalization of Theorem A', Theorem A and
-Corollaries B, C.1 and C.2, and their Palomar interface. The written proof is
-kept outside this repository. Nothing here imports it or
-needs it to build or verify.
+Corollaries B, C.1 and C.2, and their Palomar interface. The repository stands
+on its own: its documentation refers to no unpublished text.
 
 ## Non-negotiable rules
 
@@ -49,8 +48,7 @@ needs it to build or verify.
 
 ## Claims
 
-- Keep separate: kernel verification, statement faithfulness, written proof,
-  human review, literature attribution and publication. One does not imply
+- Keep separate: kernel verification, statement faithfulness, human review, literature attribution and publication. One does not imply
   another.
 - Make no novelty or priority claim. Absence from the literature searched is
   not originality. Attribute imported classical arguments.
