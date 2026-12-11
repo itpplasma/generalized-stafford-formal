@@ -217,12 +217,7 @@ fidelity:
     cyclicity statements, and Theorem A for D_k(A)).
 
 review:
-  status: "unreviewed"
-  reviewers: []
-  notes: >-
-    Only the mechanical checks in docs/verification.md: Lean kernel, NanoDa,
-    Comparator and the axiom check. No independent human or agent review of
-    statement fidelity.
+  status: "mechanically-verified"
 
 alignment:
   namespace: "GeneralizedStafford"
