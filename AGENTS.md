@@ -2,7 +2,10 @@
 
 This repository owns the Lean 4 formalization of Theorem A', Theorem A and
 Corollaries B, C.1 and C.2, and their Palomar interface. The repository stands
-on its own: its documentation refers to no unpublished text.
+on its own: its documentation refers to no unpublished text. Lean only:
+research notes live in `generalized-stafford`, the manuscript in
+`generalized-stafford-paper`. Lean starts only from an audited whole-proof
+candidate of the research repository.
 
 ## Non-negotiable rules
 
@@ -55,6 +58,8 @@ on its own: its documentation refers to no unpublished text.
 
 ## Publication policy
 
-No visibility change, tag, release, DOI, Palomar registration or journal
-submission without explicit human authorization. No person may be contacted
+Submit to the Palomar registry as soon as the formalization passes
+`scripts/verify.sh` and `scripts/verify-palomar.sh` at a frozen commit
+(Chris, 12 December 2026). No other visibility change, tag, release, DOI or
+journal submission without explicit human authorization. No person may be contacted
 and no author added without it. Agents prepare; humans execute.
